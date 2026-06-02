@@ -1,170 +1,123 @@
-# 截图识别工具使用说明
+# 截图对话识别助手
 
-## 功能概述
+🎯 **智能识别对话截图，左边在左边，右边在右边**
 
-这是一个专门用于识别对话截图的 Agent 工具，能够：
-- ✅ 识别各种聊天软件的截图（微信、QQ、钉钉、企业微信等）
-- ✅ 准确区分左右两侧人物的对话内容
-- ✅ **左边在左边，右边在右边**，视觉对齐输出
-- ✅ 支持长截图（多张图片分段识别）
-- ✅ 保持对话的时序和逻辑连贯性
+## 功能特性
 
-## 输出格式示例【极其重要】
+✅ **智能识别** - 自动识别各种聊天软件的截图（微信、QQ、钉钉等）
+✅ **视觉对齐** - 输出格式左边在左边，右边在右边
+✅ **批量处理** - 支持多组不同人物的对话批量识别
+✅ **长截图支持** - 多张图片分段识别并整合
+✅ **上下文记忆** - 支持多轮对话交互
 
-识别结果会按照**原始截图的布局**，让左边在左边，右边在右边：
+## 使用方法
 
-```
-左侧：在吗？
-                                    右侧：在的
-左侧：下午开会吗？
-                                    右侧：开的，三点
-左侧：好的
-                                    右侧：[表情]
+### 1. 配置代理（如需要）
+
+如果你的网络需要代理才能访问外部图片，先运行：
+
+```bash
+source scripts/setup_proxy.sh
 ```
 
-**这样的格式**：
-- ✅ 视觉上完美对齐，就像看原始截图
-- ✅ 左侧对话靠左，右侧对话靠右
-- ✅ 像真实聊天界面一样直观
-- ✅ 能清晰区分双方对话
+### 2. 使用截图识别
 
-**对比其他格式**：
+直接发送截图给Agent，它会自动识别并输出：
 
-❌ 不直观的格式：
-```
-【左侧】在吗？
-【右侧】在的
-【左侧】下午开会吗？
-【右侧】开的，三点
-```
-
-✅ 正确的格式（现在使用的）：
-```
-左侧：在吗？
-                                    右侧：在的
-左侧：下午开会吗？
-                                    右侧：开的，三点
-```
-
-## 格式规则【必须遵守】
-
-1. **左侧**：靠左对齐，不缩进
-2. **右侧**：用空格缩进靠右（约35个空格）
-3. **不使用**【左侧】【右侧】这样的标签
-4. 直接写 `左侧：` 和 `右侧：`
-5. 每条消息单独一行
-6. 按原图从上到下、从左到右的顺序输出
-
-## 工具列表
-
-### 1. screenshot_recognition_tool（单图识别）
-用于识别单张对话截图
-
-**使用示例：**
-```
-请识别这张对话截图：
-https://your-image-url.com/chat.png
-```
-
-### 2. batch_screenshot_recognition（批量识别）
-适合长截图分段落识别后统一处理
-
-**使用示例：**
-```
-这是一个长截图的3个部分，请按顺序识别：
-https://your-image-url.com/part1.png
-https://your-image-url.com/part2.png
-https://your-image-url.com/part3.png
-```
-
-## 使用场景
-
-### 场景1：普通对话截图识别
-用户上传一张普通的聊天截图，Agent 自动识别并对齐输出
-
-**输入截图内容：**
-- 左侧：你好
-- 右侧：你好
-- 左侧：在吗？
-- 右侧：在的
-- 左侧：下午开会吗？
-- 右侧：开的
-
-**输出格式：**
 ```
 左侧：你好
-                                    右侧：你好
+                                    右侧：你好呀
 左侧：在吗？
                                     右侧：在的
-左侧：下午开会吗？
-                                    右侧：开的
 ```
 
-### 场景2：长截图识别
-用户上传多张长截图的分段图片，Agent 整合所有对话并对齐输出
-
-### 场景3：复杂对话识别
-支持多轮对话，表情、图片、语音等特殊消息标注
-
-## 标注说明
-
-识别结果中会使用以下标注：
-
-- `左侧：`：消息发送者在截图左侧
-- `右侧：`：消息发送者在截图右侧（前面有空格缩进）
-- (时间)：时间戳，如(10:30)
-- [表情]：表情包消息
-- [图片]：图片消息
-- [语音消息]：语音消息
-
-## 注意事项
-
-1. **图片URL要求**：
-   - 图片URL必须是可以公开访问的
-   - 支持 PNG、JPG、JPEG 等常见图片格式
-   - 图片清晰度越高识别越准确
-
-2. **长截图处理**：
-   - 建议将长截图分成 3-5 张图片上传
-   - 确保相邻图片有少量重叠以便衔接
-   - 使用 batch_screenshot_recognition 工具
-
-3. **识别准确性**：
-   - 对于模糊、截图不完整的情况，可能影响识别效果
-   - 表情包、图片、语音消息会标注为对应符号
-   - 时间戳信息也会被提取
-
-## 集成使用
+### 3. 批量识别不同人物
 
 ```python
-from tools.screenshot_recognition_tool import screenshot_recognition_tool
+from tools.screenshot_recognition_tool import batch_screenshot_recognition
 
-# 单图识别
-result = screenshot_recognition_tool.invoke({
-    "image_urls": ["https://example.com/chat.png"]
-})
+image_groups = [
+    {"group_name": "张总-李总", "image_urls": ["url1.png"]},
+    {"group_name": "客户-客服", "image_urls": ["url2.png", "url3.png"]}
+]
 
-# 批量识别（长截图）
-result = batch_screenshot_recognition.invoke({
-    "image_urls": [
-        "https://example.com/part1.png",
-        "https://example.com/part2.png",
-        "https://example.com/part3.png"
-    ]
-})
+result = batch_screenshot_recognition.invoke({"image_groups": image_groups})
 ```
 
-## 限制与局限性
+## 项目结构
 
-- ❌ 无法识别被裁剪、遮挡或不完整的截图
-- ❌ 无法识别严重模糊或分辨率过低的图片
-- ❌ 对于特殊字体或emoji表情可能识别不准确
-- ❌ 无法理解语音消息的具体内容（会标注为[语音消息]）
+```
+.
+├── config/                      # 配置文件
+│   └── agent_llm_config.json    # 模型配置
+├── scripts/                     # 脚本工具
+│   └── setup_proxy.sh          # 代理配置
+├── src/                         # 源代码
+│   ├── agents/                 # Agent核心
+│   │   └── agent.py
+│   └── tools/                  # 工具函数
+│       └── screenshot_recognition_tool.py
+├── tests/                       # 测试文件
+├── README.md                    # 说明文档
+├── PRIVACY.md                   # 隐私说明
+└── AGENT.md                     # Agent规范
+```
 
-## 优化建议
+## 技术栈
 
-为了获得最佳识别效果：
-1. 使用清晰度高的截图
-2. 确保截图完整，不要裁剪重要内容
-3. 长截图尽量分成多个部分上传
-4. 避免截图中有大面积的水印或遮挡物
+- **框架**: LangChain + LangGraph
+- **模型**: doubao-seed-2-0-pro-260215 (多模态大模型)
+- **记忆**: 滑动窗口记忆机制
+- **语言**: Python 3.10+
+
+## 数据隐私
+
+🔒 **重要承诺**：
+- 图片数据**不被保存**
+- 仅用于本次识别
+- 识别完成后立即销毁
+- 不用于模型训练
+
+详见 [PRIVACY.md](PRIVACY.md)
+
+## 部署发布
+
+### 发布到 Coze 平台
+
+1. 打开 [https://www.coze.cn](https://www.coze.cn)
+2. 创建新 Bot
+3. 复制 `config/agent_llm_config.json` 中的 `sp` 字段作为 System Prompt
+4. 选择多模态模型
+5. 发布到豆包/扣子
+
+### GitHub 部署
+
+```bash
+# 克隆仓库
+git clone https://github.com/你的用户名/screenshot-recognition.git
+
+# 进入目录
+cd screenshot-recognition
+
+# 安装依赖
+uv sync
+
+# 运行
+uv run python src/main.py
+```
+
+## 环境变量
+
+| 变量名 | 说明 | 必填 |
+|--------|------|------|
+| `COZE_WORKLOAD_IDENTITY_API_KEY` | API密钥 | ✅ |
+| `COZE_INTEGRATION_MODEL_BASE_URL` | 模型API地址 | ✅ |
+| `HTTP_PROXY` / `HTTPS_PROXY` | 代理地址（可选） | 如果网络受限 |
+
+## License
+
+MIT License
+
+## 贡献
+
+欢迎提交 Issue 和 Pull Request！
